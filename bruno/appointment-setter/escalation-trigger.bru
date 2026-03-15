@@ -1,0 +1,45 @@
+meta {
+  name: Escalation Trigger
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+  X-API-Key: {{testApiKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15555550000",
+    "lead_name": "Bob Wilson",
+    "last_message": "I need to speak to a manager about a complaint",
+    "service_type": "support",
+    "company_name": "Acme Corp"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Status is Escalated", function() {
+    expect(res.body.status).to.equal("Escalated");
+  });
+  
+  test("Message mentions team member", function() {
+    expect(res.body.message_to_send.toLowerCase()).to.include("team member");
+  });
+  
+  test("No appointment data for escalation", function() {
+    expect(res.body.appointment_data).to.be.null;
+  });
+}

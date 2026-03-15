@@ -1,0 +1,4 @@
+# bruno/.gitignore
+environments/production.bru
+environments/local.bru
+!environments/*.example

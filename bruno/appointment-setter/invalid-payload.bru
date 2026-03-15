@@ -1,0 +1,33 @@
+meta {
+  name: Invalid Payload
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+  X-API-Key: {{testApiKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15551234567"
+  }
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.status).to.equal(400);
+  });
+  
+  test("Error message about invalid payload", function() {
+    expect(res.body.error).to.include("Invalid payload");
+  });
+}

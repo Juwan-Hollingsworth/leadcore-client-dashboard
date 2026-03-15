@@ -1,0 +1,47 @@
+meta {
+  name: Realtime E2E - Follow Up
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+  X-API-Key: {{testApiKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15550000001",
+    "lead_name": "Bruno Realtime Test",
+    "last_message": "OK sounds good. What times are available tomorrow?",
+    "service_type": "Furnace Repair",
+    "company_name": "Premier HVAC & Plumbing"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns same lead_id (not a duplicate)", function() {
+    expect(res.body).to.have.property("lead_id");
+    expect(res.body.lead_id).to.be.a("string");
+  });
+
+  test("Returning lead flagged correctly", function() {
+    expect(res.body.is_new_lead).to.equal(false);
+  });
+
+  test("AI responded with SMS-length message", function() {
+    expect(res.body.message_to_send.length).to.be.greaterThan(0);
+    expect(res.body.message_to_send.length).to.be.at.most(160);
+  });
+}

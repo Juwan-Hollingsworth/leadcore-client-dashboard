@@ -1,0 +1,7 @@
+vars {
+  baseUrl: http://localhost:54321/functions/v1
+  anonKey: your_anon_key_here
+  serviceRoleKey: your_service_role_key_here
+  testApiKey: sk_live_your_test_api_key_here
+  testClientId: your_test_client_uuid_here
+}

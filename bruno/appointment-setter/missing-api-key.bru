@@ -1,0 +1,35 @@
+meta {
+  name: Missing API Key
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15551234567",
+    "lead_name": "John Smith",
+    "last_message": "Hello",
+    "service_type": "consultation"
+  }
+}
+
+tests {
+  test("Status is 401", function() {
+    expect(res.status).to.equal(401);
+  });
+  
+  test("Error message about API key", function() {
+    expect(res.body.error).to.include("API key");
+  });
+}

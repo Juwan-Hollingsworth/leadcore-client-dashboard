@@ -1,0 +1,47 @@
+meta {
+  name: Basic Lead Inquiry
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+  X-API-Key: {{testApiKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15551234567",
+    "lead_name": "John Smith",
+    "last_message": "Hi, I am interested in learning more about your services",
+    "service_type": "consultation",
+    "company_name": "Acme Corp"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has message_to_send", function() {
+    expect(res.body).to.have.property("message_to_send");
+    expect(res.body.message_to_send.length).to.be.greaterThan(0);
+  });
+  
+  test("Response has status", function() {
+    expect(res.body).to.have.property("status");
+    expect(["Qualifying", "Booked", "Escalated"]).to.include(res.body.status);
+  });
+  
+  test("Message is SMS-length", function() {
+    expect(res.body.message_to_send.length).to.be.at.most(160);
+  });
+}

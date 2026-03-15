@@ -1,0 +1,49 @@
+meta {
+  name: Rotate API Key
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/client-management
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{serviceRoleKey}}
+}
+
+body:json {
+  {
+    "action": "rotate_api_key",
+    "client_id": "{{createdClientId}}",
+    "current_api_key": "{{createdApiKey}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const body = res.getBody();
+    bru.setVar("newApiKey", body.api_key);
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has success flag", function() {
+    expect(res.body.success).to.equal(true);
+  });
+  
+  test("Response contains new API key", function() {
+    expect(res.body.api_key).to.match(/^sk_live_/);
+  });
+  
+  test("Response contains warning about old key", function() {
+    expect(res.body.warning).to.include("old key is now invalid");
+  });
+}

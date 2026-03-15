@@ -1,0 +1,17 @@
+{
+  "name": "leadcore-ai-platform",
+  "private": true,
+  "description": "AI-powered appointment setter and client portal for HVAC/Plumbing businesses",
+  "scripts": {
+    "build": "cd client && npm run build",
+    "dev": "supabase start && supabase functions serve --env-file .env & cd client && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "supabase start && supabase functions serve --env-file .env",
+    "server": "supabase start && supabase functions serve --env-file .env",
+    "install:client": "cd client && npm install"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Invalid Action
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/client-management
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{serviceRoleKey}}
+}
+
+body:json {
+  {
+    "action": "invalid_action",
+    "name": "Test"
+  }
+}
+
+tests {
+  test("Status is 400", function() {
+    expect(res.status).to.equal(400);
+  });
+  
+  test("Response has error message", function() {
+    expect(res.body.error).to.equal("Unknown action");
+  });
+}

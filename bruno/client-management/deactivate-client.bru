@@ -1,0 +1,33 @@
+meta {
+  name: Deactivate Client
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/client-management
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{serviceRoleKey}}
+}
+
+body:json {
+  {
+    "action": "deactivate_client",
+    "client_id": "{{createdClientId}}"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has success flag", function() {
+    expect(res.body.success).to.equal(true);
+  });
+}

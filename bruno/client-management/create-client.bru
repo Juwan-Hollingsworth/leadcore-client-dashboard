@@ -1,0 +1,58 @@
+meta {
+  name: Create Client
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/client-management
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{serviceRoleKey}}
+}
+
+body:json {
+  {
+    "action": "create_client",
+    "name": "Test Company",
+    "settings": {
+      "timezone": "America/New_York",
+      "notifications_enabled": true
+    }
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const body = res.getBody();
+    bru.setVar("createdClientId", body.client.id);
+    bru.setVar("createdApiKey", body.api_key);
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has success flag", function() {
+    expect(res.body.success).to.equal(true);
+  });
+  
+  test("Response contains client object", function() {
+    expect(res.body.client).to.have.property("id");
+    expect(res.body.client).to.have.property("name");
+  });
+  
+  test("Response contains API key", function() {
+    expect(res.body.api_key).to.match(/^sk_live_/);
+  });
+  
+  test("Response contains warning", function() {
+    expect(res.body.warning).to.include("Save this API key");
+  });
+}

@@ -1,0 +1,52 @@
+meta {
+  name: Realtime E2E - New Lead
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+  X-API-Key: {{testApiKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15550000001",
+    "lead_name": "Bruno Realtime Test",
+    "last_message": "Hey, my furnace stopped working and it's freezing. How much would a repair cost?",
+    "service_type": "Furnace Repair",
+    "company_name": "Premier HVAC & Plumbing"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Returns lead_id", function() {
+    expect(res.body).to.have.property("lead_id");
+    expect(res.body.lead_id).to.be.a("string");
+  });
+
+  test("Returns is_new_lead flag", function() {
+    expect(res.body).to.have.property("is_new_lead");
+    expect(res.body.is_new_lead).to.be.a("boolean");
+  });
+
+  test("Status is Qualifying", function() {
+    expect(res.body.status).to.equal("Qualifying");
+  });
+
+  test("AI responded with SMS-length message", function() {
+    expect(res.body.message_to_send.length).to.be.greaterThan(0);
+    expect(res.body.message_to_send.length).to.be.at.most(160);
+  });
+}

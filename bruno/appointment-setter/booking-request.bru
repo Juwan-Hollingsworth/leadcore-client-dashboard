@@ -1,0 +1,46 @@
+meta {
+  name: Booking Request
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/appointment-setter
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  apikey: {{anonKey}}
+  X-API-Key: {{testApiKey}}
+}
+
+body:json {
+  {
+    "lead_phone": "+15559876543",
+    "lead_name": "Jane Doe",
+    "last_message": "I would like to book an appointment for next week. What times are available?",
+    "service_type": "demo",
+    "company_name": "Acme Corp"
+  }
+}
+
+tests {
+  test("Status is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  
+  test("Response has message_to_send", function() {
+    expect(res.body).to.have.property("message_to_send");
+  });
+  
+  test("Response has status", function() {
+    expect(res.body).to.have.property("status");
+  });
+  
+  test("Booking intent detected", function() {
+    // Status should be Booked or Qualifying depending on calendar availability
+    expect(["Qualifying", "Booked"]).to.include(res.body.status);
+  });
+}
